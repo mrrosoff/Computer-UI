@@ -4,6 +4,7 @@ import { Game } from "../games";
 import Device from "openrgb-sdk/types/device";
 
 const client = new RGBClient("RGBController", 6742, "localhost");
+const previousColors = {};
 
 export const updateLedsForGameName = async (game: Game | undefined) => {
     if (!client.isConnected) {
@@ -17,12 +18,9 @@ export const updateLedsForGameName = async (game: Game | undefined) => {
     for (let deviceId = 0; deviceId < controllerCount; deviceId++) {
         const controllerData = await client.getControllerData(deviceId);
 
-        let color = getPrimaryColorForGame(game, controllerData);
-        if (game && game.secondaryColor && game.type !== "client") {
-            const secondaryColor = utils.hexColor(game.secondaryColor);
-            if (controllerData.type === 0) { // Motherboard
-                color = secondaryColor;
-            }
+        const color = getColorForGame(game, controllerData);
+        if (color === previousColors[controllerData.deviceId]) {
+            continue;
         }
 
         if (game && controllerData.type === 0) {
@@ -36,12 +34,18 @@ export const updateLedsForGameName = async (game: Game | undefined) => {
         // @ts-ignore
         await client.updateMode(deviceId, "Direct");
         await client.updateLeds(deviceId, Array(controllerData.colors.length).fill(color));
+
+        previousColors[controllerData.deviceId] = color;
     }
 };
 
-const getPrimaryColorForGame = (game: Game | undefined, device: Device) => {
+const getColorForGame = (game: Game | undefined, device: Device) => {
     if (!game || game.type === "client") {
         return utils.color(255, 255, 255);
+    }
+    if (game.secondaryColor && device.type === 0) {
+        // Motherboard
+        return utils.hexColor(game.secondaryColor);
     }
     return utils.hexColor(game.primaryColor);
 };
