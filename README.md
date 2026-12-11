@@ -8,14 +8,19 @@ This repository contains the source code for some custom electron windows showca
 
 ## Installation
 
-Clone the repository and run the following command to build and run the app. Good luck!
+Install [Open Hardware Monitor](https://openhardwaremonitor.org/) and [OpenRGB](https://openrgb.org/) (with its SDK server running), then copy `.env.example` to `.env`.
 
 ```bash
-npm install && npm start
+npm install
+npm run dev     # Development, with hot reload
+npm run build   # Production build
+npm start       # Run the production build
 ```
 
-Install [Open Hardware Monitor](https://openhardwaremonitor.org/). Open Hardware Monitor outputs through the WMI protocol. This is currently picked up via the WMIC addon to Windows.
-In future versions of Windows this may be disabled, might need a workaround but for now you can add it via optional feature addons.
+## Running At Startup
 
-Once setup, you can schedule the task via Task Scheduler. Mine is configured with the script `powershell.exe` and arguments `-WindowStyle hidden -File /path/to/file`.
-You may need to delay the task execution after login to allow graphics drivers and other high priority programs to start first.
+Schedule `startup/windowsStartup.ps1` with Task Scheduler at logon, using `powershell.exe` with the arguments `-WindowStyle Hidden -ExecutionPolicy Bypass -File C:\path\to\Computer-UI\startup\windowsStartup.ps1`. It builds the app, then starts it. Output is logged to `%LOCALAPPDATA%\Computer-UI\computer-ui.log`.
+
+## Displays
+
+Window one goes to the 800x480 screen and window two to the 1024x600 screen (see `electron/displays.ts`), so where the screens sit in Windows Display Settings does not matter. If a screen is missing, its window opens on the main monitor instead.

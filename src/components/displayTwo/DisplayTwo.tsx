@@ -2,19 +2,13 @@ import { Box, LinearProgress, Paper, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 
 import { SystemInformation } from "../../../electron/api/collectSystemInformation";
-
-interface Sensor {
-    Identifier: string;
-    Name: string;
-    Parent: string;
-    SensorType: string;
-    Value: number;
-}
+import { LiveSystemData } from "../../../electron/api/collectLiveSystemData";
+import { Sensor } from "../../../electron/sensors";
 
 const DisplayTwo = (props: { systemInformation: SystemInformation | undefined }) => {
     const { VITE_SYSTEM_SYNC_TIME_INTERVAL } = import.meta.env;
 
-    const [liveSystemData, setLiveSystemData] = useState<any>();
+    const [liveSystemData, setLiveSystemData] = useState<LiveSystemData>();
 
     useEffect(() => {
         const collectLiveSystemData = async () => {
@@ -54,7 +48,7 @@ const DisplayTwo = (props: { systemInformation: SystemInformation | undefined })
     const gpuPackageTemperature =
         liveSystemData?.temperature
             ?.find((sensor: Sensor) => sensor.Name === "GPU Core")
-            ?.Value.toFixed(0) || 0;
+            ?.Value.toFixed(0) || "0";
 
     const gpuLoad =
         liveSystemData?.load
@@ -66,10 +60,11 @@ const DisplayTwo = (props: { systemInformation: SystemInformation | undefined })
             ?.find((sensor: Sensor) => sensor.Name === "GPU Memory")
             ?.Value.toFixed(0) || 0;
 
-    const usedRam =
+    const usedRam = Number(
         liveSystemData?.load
             ?.find((sensor: Sensor) => sensor.Name === "Memory")
-            ?.Value.toFixed(0) || 0;
+            ?.Value.toFixed(0) || 0
+    );
 
     const usedDiskSpace = liveSystemData?.load
         ?.filter((sensor: Sensor) => sensor.Name === "Used Space")
@@ -82,8 +77,8 @@ const DisplayTwo = (props: { systemInformation: SystemInformation | undefined })
         .slice(0, 2);
 
     return (
-        <Box height={"100%"} p={3} display={"flex"}>
-            <Box width={"60%"} display={"flex"} flexDirection={"column"}>
+        <Box sx={{ height: "100%", p: 3, display: "flex" }}>
+            <Box sx={{ width: "60%", display: "flex", flexDirection: "column" }}>
                 <PrimaryCard
                     title={"CPU"}
                     subtitle={props.systemInformation?.cpu.brand}
@@ -98,7 +93,7 @@ const DisplayTwo = (props: { systemInformation: SystemInformation | undefined })
                         }
                     ]}
                 />
-                <Box mt={3} flexGrow={1}>
+                <Box sx={{ mt: 3, flexGrow: 1 }}>
                     <PrimaryCard
                         title={"GPU"}
                         subtitle={props.systemInformation?.graphics.controllers[0].model}
@@ -111,7 +106,7 @@ const DisplayTwo = (props: { systemInformation: SystemInformation | undefined })
                     />
                 </Box>
             </Box>
-            <Box ml={3} flexGrow={1} display={"flex"} flexDirection={"column"}>
+            <Box sx={{ ml: 3, flexGrow: 1, display: "flex", flexDirection: "column" }}>
                 <SecondaryCard
                     title={"RAM"}
                     secondaryGraphs={[
@@ -122,10 +117,10 @@ const DisplayTwo = (props: { systemInformation: SystemInformation | undefined })
                         }
                     ]}
                 />
-                <Box mt={2}>
+                <Box sx={{ mt: 2 }}>
                     <SecondaryCard title={"Disk"} secondaryGraphs={usedDiskSpace} />
                 </Box>
-                <Box mt={2} flexGrow={1}>
+                <Box sx={{ mt: 2, flexGrow: 1 }}>
                     <OperatingSystemCard text={props.systemInformation?.osInfo.distro} />
                 </Box>
             </Box>
@@ -159,23 +154,21 @@ const PrimaryCard = (props: CardProps) => {
                 height: props.isBottom ? "100%" : undefined
             }}
         >
-            <Box display={"flex"} justifyContent={"space-between"}>
-                <Typography fontSize={32} fontWeight={400}>
-                    {props.title}
-                </Typography>
+            <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+                <Typography sx={{ fontSize: 32, fontWeight: 400 }}>{props.title}</Typography>
                 <Box>
-                    <Typography fontSize={22}>{props.subtitle}</Typography>
+                    <Typography sx={{ fontSize: 22 }}>{props.subtitle}</Typography>
                 </Box>
             </Box>
-            <Box mt={1} display={"flex"} justifyContent={"space-between"}>
-                <Box mb={1} ml={1}>
-                    <Typography fontSize={115} fontWeight={600}>
+            <Box sx={{ mt: 1, display: "flex", justifyContent: "space-between" }}>
+                <Box sx={{ mb: 1, ml: 1 }}>
+                    <Typography sx={{ fontSize: 115, fontWeight: 600 }}>
                         {props.primaryValue}°
                     </Typography>
                 </Box>
-                <Box ml={6} mt={2} flexGrow={1}>
+                <Box sx={{ ml: 6, mt: 2, flexGrow: 1 }}>
                     {props.secondaryGraphs?.map((graph, index) => (
-                        <Box key={index} width={"100%"} mt={index ? 2 : 0}>
+                        <Box key={index} sx={{ width: "100%", mt: index ? 2 : 0 }}>
                             <LinearProgress
                                 variant="determinate"
                                 value={normalize(
@@ -185,15 +178,17 @@ const PrimaryCard = (props: CardProps) => {
                                 sx={{ height: 15, width: "100%" }}
                             />
                             <Box
-                                mt={1}
-                                width={"100%"}
-                                display={"flex"}
-                                justifyContent={"space-between"}
+                                sx={{
+                                    mt: 1,
+                                    width: "100%",
+                                    display: "flex",
+                                    justifyContent: "space-between"
+                                }}
                             >
-                                <Typography fontSize={20} fontWeight={400}>
+                                <Typography sx={{ fontSize: 20, fontWeight: 400 }}>
                                     {graph.title}
                                 </Typography>
-                                <Typography fontSize={20} fontWeight={400}>
+                                <Typography sx={{ fontSize: 20, fontWeight: 400 }}>
                                     {graph.value + (graph.unit || "")}
                                 </Typography>
                             </Box>
@@ -218,34 +213,34 @@ const SecondaryCard = (props: CardProps) => {
                 height: props.isBottom ? "100%" : undefined
             }}
         >
-            <Box display={"flex"} justifyContent={"space-between"}>
-                <Typography fontSize={32} fontWeight={400}>
-                    {props.title}
-                </Typography>
+            <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+                <Typography sx={{ fontSize: 32, fontWeight: 400 }}>{props.title}</Typography>
                 <Box>
-                    <Typography fontSize={18}>{props.subtitle}</Typography>
+                    <Typography sx={{ fontSize: 18 }}>{props.subtitle}</Typography>
                 </Box>
             </Box>
             {props.secondaryGraphs && (
-                <Box mt={1} display={"flex"} justifyContent={"space-between"}>
-                    <Box mt={2} flexGrow={1}>
+                <Box sx={{ mt: 1, display: "flex", justifyContent: "space-between" }}>
+                    <Box sx={{ mt: 2, flexGrow: 1 }}>
                         {props.secondaryGraphs.map((graph, index) => (
-                            <Box key={index} width={"100%"} mt={index ? 2 : 0}>
+                            <Box key={index} sx={{ width: "100%", mt: index ? 2 : 0 }}>
                                 <LinearProgress
                                     variant="determinate"
                                     value={graph.value as number}
                                     sx={{ height: 10, width: "100%" }}
                                 />
                                 <Box
-                                    mt={1}
-                                    width={"100%"}
-                                    display={"flex"}
-                                    justifyContent={"space-between"}
+                                    sx={{
+                                        mt: 1,
+                                        width: "100%",
+                                        display: "flex",
+                                        justifyContent: "space-between"
+                                    }}
                                 >
-                                    <Typography fontSize={20} fontWeight={400}>
+                                    <Typography sx={{ fontSize: 20, fontWeight: 400 }}>
                                         {graph.title}
                                     </Typography>
-                                    <Typography fontSize={20} fontWeight={400}>
+                                    <Typography sx={{ fontSize: 20, fontWeight: 400 }}>
                                         {graph.value + (graph.unit || "")}
                                     </Typography>
                                 </Box>
@@ -271,9 +266,7 @@ const OperatingSystemCard = (props: { text: string | undefined }) => {
                 alignItems: "center"
             }}
         >
-            <Typography fontSize={22} fontWeight={400}>
-                {props.text}
-            </Typography>
+            <Typography sx={{ fontSize: 22, fontWeight: 400 }}>{props.text}</Typography>
         </Paper>
     );
 };

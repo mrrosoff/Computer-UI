@@ -29,61 +29,49 @@ const DisplayOne = (props: {
         }
     };
 
-    if (!props.currentlyPlayingGame) {
-        return (
-            <Box p={3} display={"flex"} flexDirection={"column"} height={"100%"}>
-                <Box display={"flex"} justifyContent={"space-between"}>
-                    <Typography fontSize={45} fontWeight={500}>
-                        {props.systemInformation?.osInfo.hostName}
-                    </Typography>
-                    <Box pl={3} pr={3}>
-                        <Typography fontSize={60} fontWeight={500}>
-                            {time.toLocaleString(DateTime.TIME_SIMPLE)}
-                        </Typography>
-                    </Box>
-                </Box>
-                <Box flexGrow={1} display={"flex"} justifyContent={"center"} alignItems={"center"}>
-                    <Typography align={"center"} fontSize={80} fontWeight={400}>
-                        {`Good ${getTimeOfDayString()} Max`}
-                    </Typography>
-                </Box>
-            </Box>
-        );
-    }
+    const game = props.currentlyPlayingGame;
+
+    const getTitle = () => {
+        if (!game) {
+            return props.systemInformation?.osInfo.hostName;
+        }
+        return game.type === "client" ? "Getting Ready For" : "Currently Playing";
+    };
 
     return (
-        <Box p={3} display={"flex"} flexDirection={"column"} height={"100%"}>
-            <Box display={"flex"} justifyContent={"space-between"}>
-                <Typography fontSize={45} fontWeight={500}>
-                    {props.currentlyPlayingGame.type === "client"
-                        ? "Getting Ready For"
-                        : "Currently Playing"}
-                </Typography>
-                <Box pl={3} pr={3}>
-                    <Typography fontSize={60} fontWeight={500}>
+        <Box sx={{ p: 3, display: "flex", flexDirection: "column", height: "100%" }}>
+            <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+                <Typography sx={{ fontSize: 45, fontWeight: 500 }}>{getTitle()}</Typography>
+                <Box sx={{ pl: 3, pr: 3 }}>
+                    <Typography sx={{ fontSize: 60, fontWeight: 500 }}>
                         {time.toLocaleString(DateTime.TIME_SIMPLE)}
                     </Typography>
                 </Box>
             </Box>
             <Box
-                p={props.currentlyPlayingGame.name ? 5 : 0}
-                flexGrow={1}
-                display={"flex"}
-                justifyContent={"center"}
-                alignItems={"center"}
+                sx={{
+                    p: game?.name ? 5 : 0,
+                    flexGrow: 1,
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center"
+                }}
             >
-                <GameStatus
-                    gameImage={props.currentlyPlayingGame.icon}
-                    gameName={props.currentlyPlayingGame.name}
-                />
+                {game ? (
+                    <GameStatus gameImage={game.icon} gameName={game.name} />
+                ) : (
+                    <Typography align={"center"} sx={{ fontSize: 80, fontWeight: 400 }}>
+                        {`Good ${getTimeOfDayString()} Max`}
+                    </Typography>
+                )}
             </Box>
         </Box>
     );
 };
 
-const GameStatus = (props: { gameImage?: any; gameName: string | undefined }) => {
+const GameStatus = (props: { gameImage?: string; gameName: string | undefined }) => {
     return (
-        <Box display={"flex"} alignItems={"center"}>
+        <Box sx={{ display: "flex", alignItems: "center" }}>
             {props.gameImage && (
                 <img
                     src={props.gameImage}
@@ -96,7 +84,7 @@ const GameStatus = (props: { gameImage?: any; gameName: string | undefined }) =>
                 />
             )}
             {props.gameName && (
-                <Typography fontSize={85} fontWeight={500} sx={{ ml: 8 }}>
+                <Typography sx={{ fontSize: 85, fontWeight: 500, ml: 8 }}>
                     {props.gameName.includes("Client")
                         ? props.gameName.substring(props.gameName.indexOf(")") + 1).trim()
                         : props.gameName}

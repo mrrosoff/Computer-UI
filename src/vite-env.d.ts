@@ -1,25 +1,25 @@
 /// <reference types="vite/client" />
 
-export {};
+import { Game } from "../games";
+import { SystemInformation } from "../electron/api/collectSystemInformation";
+import { LiveSystemData } from "../electron/api/collectLiveSystemData";
 
 interface ImportMetaEnv {
-    readonly VITE_LATITUDE: number;
-    readonly VITE_LONGITUDE: number;
     readonly VITE_SYSTEM_SYNC_TIME_INTERVAL: number;
     readonly VITE_GAME_SYNC_TIME_INTERVAL: number;
 }
 
-interface ImportMeta {
-    readonly env: ImportMetaEnv;
-}
-
 declare global {
+    interface ImportMeta {
+        readonly env: ImportMetaEnv;
+    }
+
     interface Window {
         readonly ipcAPI: {
-            getWindowNumber(): number;
-            collectSystemInformation(): any;
-            collectLiveSystemData(): any;
-            getCurrentlyPlayingGame(): any;
+            getWindowNumber(): Promise<number | undefined>;
+            collectSystemInformation(): Promise<SystemInformation>;
+            collectLiveSystemData(): Promise<LiveSystemData>;
+            getCurrentlyPlayingGame(): Promise<Game | undefined>;
         };
     }
 }

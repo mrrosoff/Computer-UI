@@ -1,11 +1,13 @@
 import { app, ipcMain, screen, BrowserWindow } from "electron";
 import path from "path";
 
-import getDisplayNumber from "./api/getWindowNumber";
+import getWindowNumber from "./api/getWindowNumber";
 import collectSystemInformation from "./api/collectSystemInformation";
 import collectLiveSystemData from "./api/collectLiveSystemData";
 import getCurrentlyPlayingGame from "./api/getCurrentlyPlayingGame";
+import { allUIScreensConnected, moveToUIScreen, UI_SCREENS, UIScreen } from "./displays";
 import { closeRGBController } from "./rgbController";
+import { startSensorReader, stopSensorReader } from "./sensors";
 
 interface WindowInformation {
     window: BrowserWindow;
@@ -14,91 +16,79 @@ interface WindowInformation {
 
 export const windows: WindowInformation[] = [];
 
-const createWindows = () => {
-    const options: Electron.BrowserWindowConstructorOptions = {
+/** Set by vite-plugin-electron while running `npm run dev`. */
+const devServerUrl = process.env.VITE_DEV_SERVER_URL;
+
+const createWindow = (uiScreen: UIScreen) => {
+    const window = new BrowserWindow({
         show: false,
-        darkTheme: true,
         autoHideMenuBar: true,
-        skipTaskbar: process.env.NODE_ENV?.trim() === "production",
-        webPreferences: {
-            nodeIntegration: true,
-            preload: path.join(__dirname, "preload.js")
-        }
-    };
-
-    const numberOfDisplays = getSmallDisplays().length;
-    for (let i = 0; i < numberOfDisplays; i++) {
-        const window = new BrowserWindow(options);
-        const indexPath =
-            process.env.NODE_ENV?.trim() === "production"
-                ? `file://${path.join(__dirname, "..", "index.html")}`
-                : "http://localhost:3000";
-
-        setupWindow(window, i, indexPath);
-        windows.push({ window, windowNumber: i + 1 });
-    }
-};
-
-const getSmallDisplays = () => {
-    const displays = screen.getAllDisplays();
-    return displays.filter((display) => display.size.width < 1080);
-};
-
-const setupWindow = (window, displayNumber, indexPath) => {
-    const second = 1000;
-    window.loadURL(indexPath);
-    window.once("ready-to-show", () => {
-        window.show();
-
-        // if (process.env.NODE_ENV?.trim() === "production") {
-            setTimeout(() => {
-                window.setBounds(displayFromDisplayNumber(displayNumber).workArea);
-            }, second);
-            setTimeout(() => {
-                window.setFullScreen(true);
-            }, second * 2);
-        // }
+        skipTaskbar: !devServerUrl,
+        backgroundColor: "#121212",
+        webPreferences: { preload: path.join(__dirname, "preload.js") }
     });
-    window.on("closed", () => (window = null));
+
+    window.once("ready-to-show", async () => {
+        await moveToUIScreen(window, uiScreen);
+        window.show();
+    });
+
+    if (devServerUrl) {
+        window.loadURL(devServerUrl);
+    } else {
+        window.loadFile(path.join(__dirname, "..", "index.html"));
+    }
+
+    const windowInformation = { window, windowNumber: uiScreen.windowNumber };
+    windows.push(windowInformation);
+    window.on("closed", () => windows.splice(windows.indexOf(windowInformation), 1));
 };
 
-const displayFromDisplayNumber = (displayNumber) => {
-    const displays = screen.getAllDisplays();
-    return (
-        displays.find(
-            (display) => display.size.height === displayHeightFromDisplayNumber(displayNumber)
-        ) || displays[0]
-    );
+const moveAllWindows = () => {
+    windows.forEach(({ window, windowNumber }) => {
+        const uiScreen = UI_SCREENS.find((uiScreen) => uiScreen.windowNumber === windowNumber)!;
+        moveToUIScreen(window, uiScreen);
+    });
 };
 
-const displayHeightFromDisplayNumber = (displayNumber) => {
-    switch (displayNumber) {
-        case 0:
-            return 480;
-        case 1:
-            return 600;
-        default:
-            throw new Error("Invalid display number");
+/** After boot the UI screens can show up a few seconds after the app starts. */
+const waitForUIScreens = async (timeoutInSeconds: number) => {
+    for (let second = 0; second < timeoutInSeconds && !allUIScreensConnected(); second++) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
     }
 };
+
+if (!app.requestSingleInstanceLock()) {
+    app.quit();
+}
 
 app.on("ready", async () => {
-    ipcMain.handle("getWindowNumber", getDisplayNumber);
+    ipcMain.handle("getWindowNumber", getWindowNumber);
     ipcMain.handle("collectSystemInformation", collectSystemInformation);
     ipcMain.handle("collectLiveSystemData", collectLiveSystemData);
     ipcMain.handle("getCurrentlyPlayingGame", getCurrentlyPlayingGame);
-    createWindows();
-});
 
-// For sunrise and sunset times API. No SSL Certificate error.
-app.commandLine.appendSwitch("ignore-certificate-errors");
+    startSensorReader();
+    await waitForUIScreens(30);
+    UI_SCREENS.forEach(createWindow);
+
+    let moveTimeout: NodeJS.Timeout | undefined;
+    const moveAllWindowsSoon = () => {
+        clearTimeout(moveTimeout);
+        moveTimeout = setTimeout(moveAllWindows, 1000);
+    };
+    screen.on("display-added", moveAllWindowsSoon);
+    screen.on("display-removed", moveAllWindowsSoon);
+    screen.on("display-metrics-changed", moveAllWindowsSoon);
+});
 
 app.on("window-all-closed", () => {
     app.quit();
     closeRGBController();
+    stopSensorReader();
 });
 app.on("activate", () => {
     if (windows.length === 0) {
-        createWindows();
+        UI_SCREENS.forEach(createWindow);
     }
 });

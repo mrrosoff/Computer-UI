@@ -1,22 +1,24 @@
 import { IpcMainInvokeEvent } from "electron";
 
-import WMI from "../wmi";
+import { getLatestSensors, Sensor } from "../sensors";
 
-const collectLiveSystemData = async (_event: IpcMainInvokeEvent) => {
-    const data = await getTemperatureAndUsageData();
+export interface LiveSystemData {
+    memory: Sensor[];
+    load: Sensor[];
+    temperature: Sensor[];
+    clock: Sensor[];
+}
+
+const collectLiveSystemData = (_event: IpcMainInvokeEvent): LiveSystemData => {
+    const sensors = getLatestSensors();
+    const sensorsOfType = (type: string) => sensors.filter((sensor) => sensor.SensorType === type);
+
     return {
-        memory: data.filter((item: any) => item.SensorType === "Data"),
-        load: data.filter((item: any) => item.SensorType === "Load"),
-        temperature: data.filter((item: any) => item.SensorType === "Temperature"),
-        clock: data.filter((item: any) => item.SensorType === "Clock"),
+        memory: sensorsOfType("Data"),
+        load: sensorsOfType("Load"),
+        temperature: sensorsOfType("Temperature"),
+        clock: sensorsOfType("Clock")
     };
-};
-
-const getTemperatureAndUsageData = async () => {
-    const wmi = new WMI();
-    wmi.setNamespace("root\\OpenHardwareMonitor");
-    wmi.setClassName("Sensor");
-    return await wmi.exec();
 };
 
 export default collectLiveSystemData;

@@ -4,39 +4,36 @@
     "description": "A Custom UI For A Computer",
     "main": "dist/electron/main.js",
     "scripts": {
-        "start": "vite",
+        "dev": "vite",
         "build": "vite build",
-        "app": "npm run build & SET NODE_ENV=production & electron ."
+        "start": "electron .",
+        "typecheck": "tsc"
+    },
+    "engines": {
+        "node": ">=22.12.0"
     },
     "author": "Max Rosoff",
     "license": "MIT",
     "dependencies": {
         "@emotion/react": "^11.14.0",
-        "@emotion/styled": "^11.14.0",
-        "@mui/icons-material": "^6.4.7",
-        "@mui/lab": "^6.0.0-beta.30",
-        "@mui/material": "^6.4.7",
-        "axios": "^1.8.2",
-        "clsx": "latest",
-        "dotenv": "^16.4.7",
-        "luxon": "^3.5.0",
-        "node-wmi": "^0.0.5",
+        "@emotion/styled": "^11.14.1",
+        "@fontsource/roboto": "^5.3.1",
+        "@mui/material": "^9.6.0",
+        "luxon": "^3.7.2",
         "openrgb-sdk": "^0.6.0",
-        "react": "^19.0.0",
-        "react-dom": "^19.0.0",
-        "recharts": "^2.15.1",
-        "systeminformation": "^5.25.11"
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "systeminformation": "^5.33.33"
     },
     "devDependencies": {
-        "@types/luxon": "^3.4.2",
-        "@types/react": "^19.0.10",
-        "@types/react-dom": "^19.0.4",
-        "@vitejs/plugin-react": "^4.3.4",
-        "electron": "35.0.0",
-        "electron-rebuild": "^3.2.9",
-        "sass": "^1.85.1",
-        "typescript": "^5.8.2",
-        "vite": "^6.2.1",
-        "vite-plugin-electron": "^0.29.0"
+        "@types/luxon": "^3.7.6",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "@vitejs/plugin-react": "^6.3.1",
+        "electron": "^45.7.0",
+        "sass": "^1.109.0",
+        "typescript": "^7.0.2",
+        "vite": "^8.4.2",
+        "vite-plugin-electron": "^1.2.0"
     }
 }
