@@ -8,6 +8,14 @@ import getCurrentlyPlayingGame from "./api/getCurrentlyPlayingGame";
 import { allUIScreensConnected, moveToUIScreen, UI_SCREENS, UIScreen } from "./displays";
 import { closeRGBController } from "./rgbController";
 import { startSensorReader, stopSensorReader } from "./sensors";
+import { getPrintStatus, startPrinterReader, stopPrinterReader } from "./printer";
+
+// Load printer settings from .env.
+try {
+    process.loadEnvFile(path.join(app.getAppPath(), ".env"));
+} catch {
+    console.log("No .env file found");
+}
 
 interface WindowInformation {
     window: BrowserWindow;
@@ -67,8 +75,10 @@ app.on("ready", async () => {
     ipcMain.handle("collectSystemInformation", collectSystemInformation);
     ipcMain.handle("collectLiveSystemData", collectLiveSystemData);
     ipcMain.handle("getCurrentlyPlayingGame", getCurrentlyPlayingGame);
+    ipcMain.handle("getPrintStatus", getPrintStatus);
 
     startSensorReader();
+    startPrinterReader();
     await waitForUIScreens(30);
     UI_SCREENS.forEach(createWindow);
 
@@ -86,6 +96,7 @@ app.on("window-all-closed", () => {
     app.quit();
     closeRGBController();
     stopSensorReader();
+    stopPrinterReader();
 });
 app.on("activate", () => {
     if (windows.length === 0) {

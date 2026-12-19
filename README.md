@@ -10,6 +10,8 @@ This repository contains the source code for some custom electron windows showca
 
 Install [Open Hardware Monitor](https://openhardwaremonitor.org/) and [OpenRGB](https://openrgb.org/) (with its SDK server running), then copy `.env.example` to `.env`.
 
+To show 3D print progress, fill in the `PRINTER_*` values in `.env` with your Bambu Lab printer's IP address, serial number and access code.
+
 ```bash
 npm install
 npm run dev     # Development, with hot reload
